@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grant Analyzer AI</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="container main-panel glass-effect">
+        <header>
+            <div class="logo-wrapper">
+                <h1>Grant Analyzer <span class="gradient-text">AI</span></h1>
+                <div class="pulse-ring"></div>
+            </div>
+            <p class="subtitle">Empowering nonprofits by instantly matching missions to grants.</p>
+        </header>
+
+        <main>
+            <div class="api-key-section">
+                <div class="input-icon-wrapper">
+                    <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <input type="password" id="apiKey" placeholder="Enter Anthropic API Key (Claude 3.5 Sonnet)">
+                </div>
+                <small class="helper-text">Required for real AI analysis. If blank, advanced mock simulation runs.</small>
+            </div>
+
+            <div id="errorContainer" class="error-container hidden"></div>
+
+            <div class="input-grid">
+                <div class="input-group">
+                    <div class="label-row">
+                        <label for="missionText">Organization Mission Statement</label>
+                        <button type="button" id="demoMissionBtn" class="text-btn">Load Demo</button>
+                    </div>
+                    <textarea id="missionText" placeholder="e.g., We provide housing and food security for veterans in the local area..."></textarea>
+                    <div class="border-glow"></div>
+                </div>
+                <div class="input-group">
+                    <div class="label-row">
+                        <label for="grantText">Grant Requirements</label>
+                        <button type="button" id="demoGrantBtn" class="text-btn">Load Demo</button>
+                    </div>
+                    <textarea id="grantText" placeholder="Paste the exact grant criteria or RFP details here..."></textarea>
+                    <div class="border-glow"></div>
+                </div>
+            </div>
+
+            <button id="analyzeBtn" class="primary-btn pulse-hover">
+                <span class="btn-text">Initiate Deep Analysis</span>
+                <div class="loader hidden">
+                    <svg class="spinner" viewBox="0 0 50 50"><circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle></svg>
+                </div>
+                <div class="btn-glow"></div>
+            </button>
+
+            <div id="resultsPanel" class="results-panel hidden">
+                <div class="results-header">
+                    <h2 class="results-title">Neural Match Analysis</h2>
+                    <button type="button" id="copyResultsBtn" class="copy-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                        Copy JSON
+                    </button>
+                </div>
+                <div class="score-card">
+                    <div class="score-circle-wrapper">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg"
+                            d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <path class="circle"
+                            stroke-dasharray="0, 100"
+                            d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                        </svg>
+                        <div class="score-text"><span id="matchScore">0</span><span class="percent">%</span></div>
+                    </div>
+                    <h3>Confidence Score</h3>
+                </div>
+                
+                <div class="results-grid">
+                    <div class="result-box strengths glass-card">
+                        <div class="box-header">
+                            <div class="icon-wrapper green-glow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <h3>Key Strengths</h3>
+                        </div>
+                        <ul id="strengthsList"></ul>
+                    </div>
+                    <div class="result-box missing glass-card">
+                        <div class="box-header">
+                            <div class="icon-wrapper orange-glow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </div>
+                            <h3>Missing Criteria</h3>
+                        </div>
+                        <ul id="missingList"></ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
